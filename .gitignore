@@ -1,0 +1,21 @@
+# build
+build/
+out/
+*.obj
+*.pdb
+*.ilk
+*.lib
+*.exp
+
+# deps
+vendor/
+*.dll
+
+# IDE
+.vs/
+.vscode/
+CMakeUserPresets.json
+
+# local
+*.log
+*.memmap
