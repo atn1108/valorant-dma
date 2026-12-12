@@ -3,6 +3,8 @@
 External Valorant cheat: DMA memory reads off the PCIe bus, Direct2D overlay
 on the cheat PC, KMBox hardware mouse. Nothing loads on the game PC.
 
+> Tiếng Việt: [README.vi.md](README.vi.md) · Setup: [SETUP.md](SETUP.md)
+
 ## Kit
 
 | Part | What it does |
