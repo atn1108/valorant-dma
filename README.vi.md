@@ -53,59 +53,49 @@ CMake của MinGW **không build được** project này — code dùng `__uuido
 
 ## Cài đặt
 
-### 1. MemProcFS
-
-Tải `MemProcFS_files_and_binaries_v5.19.x-win_x64-*.zip`, giải nén vào:
-
-```
-valorant-dma\vendor\memprocfs\
-```
-
-Sau khi giải nén, thư mục phải trông như sau (header nằm ở **gốc**, không
-phải trong thư mục con):
-
-```
-vendor\memprocfs\
-├─ vmmdll.h          <- header
-├─ leechcore.h
-├─ vmm.dll
-├─ leechcore.dll
-├─ FTD3XX.dll        <- driver USB cho card FPGA
-├─ FTD3XXWU.dll
-└─ MemProcFS.exe
-```
-
-### 2. Build
-
-Trong PowerShell, đứng ở `valorant-dma\`:
+Chỉ cần **một lệnh**. Trong PowerShell, đứng ở `valorant-dma\`:
 
 ```powershell
 .\build.ps1
 ```
 
-Script tự tìm CMake + MSVC của VS 2022, cấu hình và build Release. Kết quả:
+Script tự làm hết:
+
+1. Tìm CMake + MSVC của Visual Studio 2022
+2. Tải MemProcFS v5.x mới nhất về `vendor\memprocfs\` (nếu chưa có)
+3. Cấu hình CMake với generator `Visual Studio 17 2022`, build Release
+4. Copy `vmm.dll`, `leechcore.dll`, `FTD3XX*.dll` ra cạnh exe
+
+Kết quả:
 
 ```
 [build] OK -> ...\valorant-dma\build\Release\val_dma.exe
 ```
 
-Nếu MemProcFS nằm chỗ khác:
+### Yêu cầu duy nhất
+
+**Visual Studio 2022** (Community là đủ) với workload
+**"Desktop development with C++"**.
+
+Trong Visual Studio Installer → Modify → tick workload đó → Install.
+CMake và MSVC nằm sẵn trong VS, **không cần cài riêng**.
+
+Lần build đầu cần internet để tải MemProcFS (~7 MB). Các lần sau chạy offline.
+
+### Tuỳ chọn
 
 ```powershell
-.\build.ps1 -MemProc "D:\MemProcFS"
+.\build.ps1 -MemProc "D:\MemProcFS"   # dùng bản MemProcFS có sẵn
+.\build.ps1 -SkipDownload             # không tải, báo lỗi nếu thiếu
 ```
 
-Làm tay (mỗi lệnh một dòng, PowerShell **không** dùng `^`):
+Nếu muốn làm tay (PowerShell **không** dùng `^`):
 
 ```powershell
 $cmake = "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
 & $cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DMEMPROC_DIR="C:/path/to/MemProcFS"
 & $cmake --build build --config Release
 ```
-
-`vmm.dll`, `leechcore.dll`, `FTD3XX*.dll` được copy ra cạnh exe tự động.
-
-### 3. Kiểm tra card trước khi mở game
 
 Trên PC phụ:
 

@@ -47,14 +47,21 @@ on Thunderbolt laptops it is on and stays on.
 
 ## 3. Cheat PC — MemProcFS
 
-```
-git clone https://github.com/ufrisk/MemProcFS
-```
-
-Grab a release build, or use the source. Verify the card is visible:
+`build.ps1` downloads this automatically on the first build. If you want it
+now, run the build script once (step 6), or fetch it by hand:
 
 ```
-MemProcFS\vmmdll.exe -device FPGA -v
+https://github.com/ufrisk/MemProcFS/releases  ->  win_x64 zip
+extract to valorant-dma\vendor\memprocfs\
+```
+
+The headers sit at the root of that folder, not in a `vmm\` subfolder.
+
+Verify the card is visible:
+
+```
+cd vendor\memprocfs
+.\vmmdll.exe -device FPGA -v
 ```
 
 Expect: device found, FPGA firmware info, no errors. If it says "device not
@@ -64,7 +71,7 @@ before touching the game.
 Optional, useful for exploring memory:
 
 ```
-MemProcFS\memprocfs.exe -device FPGA -mount M
+.\memprocfs.exe -device FPGA -mount M
 ```
 
 The game shows up as `M:\pid\<pid>-VALORANT-Win64-Shipping.exe\...`.
@@ -117,8 +124,9 @@ $cmake = "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\Co
 `vmm.dll` and `leechcore.dll` are copied next to the exe by the build.
 Target: `/W4 /permissive-` clean.
 
-Prereqs: VS 2022 with "Desktop development with C++", MemProcFS extracted to
-`vendor\memprocfs\` containing `vmm\vmmdll.h`, `vmm.dll`, `leechcore.dll`.
+Prereqs: VS 2022 with "Desktop development with C++". `build.ps1` pulls
+MemProcFS into `vendor\memprocfs\` on its own; `-MemProc` and `-SkipDownload`
+are the overrides.
 
 ## 7. First run — login screen only
 

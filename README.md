@@ -19,28 +19,58 @@ Vanguard sits in the game PC's kernel. It cannot see the FPGA's reads
 unless the board leaks weakly (vendor ID, config space, BAR size, TLP
 timing). Use a board/firmware with masked PCI IDs and a real BAR.
 
-## Build
+## Requirements
 
-```
-# 1. Get MemProcFS: https://github.com/ufrisk/MemProcFS/releases (win_x64 zip)
-#    Extract to valorant-dma\vendor\memprocfs
-#    Headers sit at the ROOT: vmmdll.h, leechcore.h, vmm.dll, leechcore.dll
+- Visual Studio 2022 (Community is fine) with **"Desktop development with C++"**.
+  CMake and MSVC ship inside it — nothing else to install.
+- Internet on the first build (downloads MemProcFS, ~7 MB).
 
-# 2. Build (PowerShell, from valorant-dma\)
+## Build — one command
+
+PowerShell, from `valorant-dma\`:
+
+```powershell
 .\build.ps1
 ```
 
-`build.ps1` finds VS 2022's own CMake + MSVC, configures with the
-`Visual Studio 17 2022` generator, and builds Release. Manual equivalent:
+It finds VS 2022's CMake + MSVC, downloads and extracts MemProcFS to
+`vendor\memprocfs\` if missing, configures with the `Visual Studio 17 2022`
+generator, builds Release, and copies `vmm.dll` / `leechcore.dll` /
+`FTD3XX*.dll` next to the exe.
 
 ```
-& "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S . -B build -G "Visual Studio 17 2022" -A x64 -DMEMPROC_DIR="C:/path/to/MemProcFS"
-& "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build build --config Release
+[build] OK -> ...\valorant-dma\build\Release\val_dma.exe
 ```
 
-Needs the MSVC workload: Visual Studio Installer → "Desktop development
-with C++". A MinGW CMake on PATH will not build this — `__uuidof` and
-`#pragma comment(lib)` are MSVC-only.
+Options:
+
+```powershell
+.\build.ps1 -MemProc "D:\MemProcFS"   # use an existing copy
+.\build.ps1 -SkipDownload             # never download, fail if missing
+```
+
+Manual equivalent (PowerShell does not use `^`, and a MinGW CMake on PATH
+cannot build this — `__uuidof` and `#pragma comment(lib)` are MSVC-only):
+
+```powershell
+$cmake = "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
+& $cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DMEMPROC_DIR="C:/path/to/MemProcFS"
+& $cmake --build build --config Release
+```
+
+## Verify the card before launching the game
+
+On the cheat PC:
+
+```powershell
+cd vendor\memprocfs
+.\vmmdll.exe -device FPGA -v
+```
+
+Firmware info, no errors -> the card is alive and the bus reads.
+
+`device not found` -> USB-C cable, port, or the card has no power. Fix that
+before touching the game.
 
 ## Run
 
