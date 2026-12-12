@@ -1,6 +1,7 @@
 #pragma once
 #include <windows.h>
 #include <cstdint>
+#include <cstring>
 #include <string>
 #include <vector>
 #include <cstdio>
@@ -28,7 +29,7 @@ public:
     bool open(const std::vector<const char*>& args)
     {
         m_h = VMMDLL_Initialize(static_cast<DWORD>(args.size()),
-                                const_cast<LPSTR*>(args.data()));
+                                const_cast<LPCSTR*>(args.data()));
         if (!m_h)
             return false;
         VMMDLL_InitializePlugins(m_h);   // memmap + symbols
@@ -52,10 +53,8 @@ public:
         if (!VMMDLL_PidGetFromName(m_h, procName, &pid) || !pid)
             return false;
         m_pid = pid;
-        // older builds: VMMDLL_ProcessGetModuleBase (no U suffix)
-        if (!VMMDLL_ProcessGetModuleBaseU(m_h, pid,
-                                          const_cast<LPSTR>(procName), &m_base))
-            return false;
+        // v5.x: returns the base, 3 args. Older: ptr out-param.
+        m_base = VMMDLL_ProcessGetModuleBaseU(m_h, pid, procName);
         return m_base != 0;
     }
 
@@ -117,18 +116,37 @@ public:
         return s;
     }
 
-    // raw byte-pattern find over a VA range (VMMDLL_MemSearch)
+    // raw byte-pattern find over a VA range (VMMDLL_MemSearch, v5 context API)
     uint64_t find(uint64_t begin, uint64_t size,
                   const std::vector<uint8_t>& pat) const
     {
-        uint64_t hit = 0;
-        if (!ready() || pat.empty())
+        if (!ready() || pat.empty() || pat.size() > VMMDLL_MEM_SEARCH_MAXLENGTH)
             return 0;
-        if (VMMDLL_MemSearch(m_h, m_pid, begin, size,
-                             const_cast<PBYTE>(pat.data()), pat.size(),
-                             &hit) != 1)
+
+        VMMDLL_MEM_SEARCH_CONTEXT_SEARCHENTRY entry{};
+        entry.cb = static_cast<DWORD>(pat.size());
+        memcpy(entry.pb, pat.data(), pat.size());
+        memset(entry.pbSkipMask, 0, sizeof(entry.pbSkipMask)); // 0 = must match
+
+        VMMDLL_MEM_SEARCH_CONTEXT ctx{};
+        ctx.dwVersion = VMMDLL_MEM_SEARCH_VERSION;
+        ctx.cMaxResult = 1;
+        ctx.cSearch = 1;
+        ctx.pSearch = &entry;
+        ctx.vaMin = begin;
+        ctx.vaMax = begin + size;
+
+        PQWORD hits = nullptr;
+        DWORD count = 0;
+        if (!VMMDLL_MemSearch(m_h, m_pid, &ctx, &hits, &count))
             return 0;
-        return hit;
+
+        uint64_t out = 0;
+        if (count && hits)
+            out = hits[0];
+        if (hits)
+            VMMDLL_MemFree(hits);
+        return out;
     }
 
 private:

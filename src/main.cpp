@@ -169,8 +169,8 @@ void draw_player(const Snapshot& s, const Player& p)
     swprintf_s(label, L"%s  %dm", wname, meters);
 
     g_br->SetColor(D2D1::ColorF(1.f, 1.f, 1.f));
-    g_rt->DrawTextW(label, static_cast<UINT32>(wcslen(label)), g_tf,
-                    D2D1::RectF(x - 2.f, top - 18.f, x + 240.f, top - 2.f), g_br);
+    g_rt->DrawText(label, static_cast<UINT32>(wcslen(label)), g_tf,
+                   D2D1::RectF(x - 2.f, top - 18.f, x + 240.f, top - 2.f), g_br);
 }
 
 HRESULT draw_frame(const Snapshot& s)
@@ -264,7 +264,10 @@ int main()
     g_w = GetSystemMetrics(SM_CXSCREEN);
     g_h = GetSystemMetrics(SM_CYSCREEN);
 
-    const char* device = getenv("VAL_DEVICE") ? getenv("VAL_DEVICE") : "FPGA";
+    const char* envDevice = nullptr;
+    size_t envLen = 0;
+    _dupenv_s(const_cast<char**>(&envDevice), &envLen, "VAL_DEVICE");
+    const char* device = envDevice ? envDevice : "FPGA";
     const std::vector<const char*> args = { "val_dma", "-device", device };
 
     if (!g_dma.open(args)) {

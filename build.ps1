@@ -32,19 +32,22 @@ Write-Host "[build] msvc : $($msvc.FullName)"
 # --- MemProcFS --------------------------------------------------------
 if (-not $MemProc) {
     $candidate = Join-Path $PSScriptRoot "vendor\memprocfs"
-    if (Test-Path (Join-Path $candidate "vmm\vmmdll.h")) { $MemProc = $candidate }
+    if ((Test-Path (Join-Path $candidate "vmmdll.h")) -or
+        (Test-Path (Join-Path $candidate "vmm\vmmdll.h"))) { $MemProc = $candidate }
 }
 if (-not $MemProc) {
     throw @"
 Khong tim thay MemProcFS.
 1. Tai: https://github.com/ufrisk/MemProcFS/releases  (file MemProcFS.zip)
 2. Giai nen vao: $PSScriptRoot\vendor\memprocfs
-3. Thu muc phai co: vmm\vmmdll.h, vmm.dll, leechcore.dll
+3. Thu muc phai co: vmmdll.h, vmm.dll, leechcore.dll
 Hoac chay lai: .\build.ps1 -MemProc "D:\MemProcFS"
 "@
 }
-if (-not (Test-Path (Join-Path $MemProc "vmm\vmmdll.h"))) {
-    throw "MemProcFS khong hop le: thieu $MemProc\vmm\vmmdll.h"
+$hdrRoot = Join-Path $MemProc "vmmdll.h"
+$hdrSub  = Join-Path $MemProc "vmm\vmmdll.h"
+if (-not (Test-Path $hdrRoot) -and -not (Test-Path $hdrSub)) {
+    throw "MemProcFS khong hop le: khong thay vmmdll.h trong $MemProc"
 }
 Write-Host "[build] memproc: $MemProc"
 

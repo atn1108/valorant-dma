@@ -22,9 +22,9 @@ timing). Use a board/firmware with masked PCI IDs and a real BAR.
 ## Build
 
 ```
-# 1. Get MemProcFS: https://github.com/ufrisk/MemProcFS/releases (MemProcFS.zip)
+# 1. Get MemProcFS: https://github.com/ufrisk/MemProcFS/releases (win_x64 zip)
 #    Extract to valorant-dma\vendor\memprocfs
-#    The folder must contain: vmm\vmmdll.h, vmm.dll, leechcore.dll
+#    Headers sit at the ROOT: vmmdll.h, leechcore.h, vmm.dll, leechcore.dll
 
 # 2. Build (PowerShell, from valorant-dma\)
 .\build.ps1
