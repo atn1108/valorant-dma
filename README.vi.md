@@ -23,13 +23,25 @@ TLP). Dùng board/firmware có PCI ID đã được che và BAR thật.
 ## Build
 
 ```
-git clone https://github.com/ufrisk/MemProcFS
-mkdir -p vendor && mv MemProcFS vendor/memprocfs
-cmake -B build -DCMAKE_GENERATOR="Visual Studio 17 2022" -A x64
-cmake --build build --config Release
+# 1. Tải MemProcFS: https://github.com/ufrisk/MemProcFS/releases (file MemProcFS.zip)
+#    Giải nén vào: valorant-dma\vendor\memprocfs
+#    Thư mục phải có: vmm\vmmdll.h, vmm.dll, leechcore.dll
+
+# 2. Build (PowerShell, đứng trong valorant-dma\)
+.\build.ps1
 ```
 
-Cần `vendor/memprocfs/vmm/vmmdll.h`, `vmm.dll`, `leechcore.dll`.
+`build.ps1` tự tìm CMake + MSVC của VS 2022, cấu hình với generator
+`Visual Studio 17 2022`, build Release. Nếu muốn làm tay:
+
+```
+& "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S . -B build -G "Visual Studio 17 2022" -A x64 -DMEMPROC_DIR="C:/path/to/MemProcFS"
+& "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build build --config Release
+```
+
+Cần workload MSVC: Visual Studio Installer → "Desktop development with C++".
+CMake của MinGW trên PATH **không build được** project này — `__uuidof` và
+`#pragma comment(lib)` là đặc thù MSVC.
 
 ## Chạy
 

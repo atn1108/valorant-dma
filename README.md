@@ -22,13 +22,25 @@ timing). Use a board/firmware with masked PCI IDs and a real BAR.
 ## Build
 
 ```
-git clone https://github.com/ufrisk/MemProcFS
-mkdir -p vendor && mv MemProcFS vendor/memprocfs
-cmake -B build -DCMAKE_GENERATOR="Visual Studio 17 2022" -A x64
-cmake --build build --config Release
+# 1. Get MemProcFS: https://github.com/ufrisk/MemProcFS/releases (MemProcFS.zip)
+#    Extract to valorant-dma\vendor\memprocfs
+#    The folder must contain: vmm\vmmdll.h, vmm.dll, leechcore.dll
+
+# 2. Build (PowerShell, from valorant-dma\)
+.\build.ps1
 ```
 
-Needs `vendor/memprocfs/vmm/vmmdll.h`, `vmm.dll`, `leechcore.dll`.
+`build.ps1` finds VS 2022's own CMake + MSVC, configures with the
+`Visual Studio 17 2022` generator, and builds Release. Manual equivalent:
+
+```
+& "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S . -B build -G "Visual Studio 17 2022" -A x64 -DMEMPROC_DIR="C:/path/to/MemProcFS"
+& "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build build --config Release
+```
+
+Needs the MSVC workload: Visual Studio Installer → "Desktop development
+with C++". A MinGW CMake on PATH will not build this — `__uuidof` and
+`#pragma comment(lib)` are MSVC-only.
 
 ## Run
 

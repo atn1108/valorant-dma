@@ -98,15 +98,27 @@ If it doesn't, the port or the baud is wrong.
 
 ## 6. Build
 
+PowerShell, from `valorant-dma\`:
+
 ```
-cd valorant-dma
-cmake -B build -G "Visual Studio 17 2022" -A x64 ^
-      -DMEMPROC_DIR="C:/path/to/MemProcFS"
-cmake --build build --config Release
+.\build.ps1
+```
+
+That script finds VS 2022's CMake and MSVC, configures, and builds Release.
+Manual equivalent, one line each — PowerShell does not use `^`, and a
+MinGW CMake on PATH cannot build this:
+
+```
+$cmake = "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
+& $cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DMEMPROC_DIR="C:/path/to/MemProcFS"
+& $cmake --build build --config Release
 ```
 
 `vmm.dll` and `leechcore.dll` are copied next to the exe by the build.
 Target: `/W4 /permissive-` clean.
+
+Prereqs: VS 2022 with "Desktop development with C++", MemProcFS extracted to
+`vendor\memprocfs\` containing `vmm\vmmdll.h`, `vmm.dll`, `leechcore.dll`.
 
 ## 7. First run — login screen only
 
